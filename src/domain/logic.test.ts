@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { calcBmi, classifyBmi, formatBmi, formatDifferenceKg, formatKg } from './logic';
+
+describe('calcBmi', () => {
+  it('身長170cm・体重65kgのBMI・判定・標準体重を計算する', () => {
+    expect(calcBmi(170, 65)).toEqual({
+      bmi: 22.5,
+      category: '普通体重',
+      standardWeightKg: 63.6,
+      differenceKg: 1.4,
+      healthyMinKg: 53.5,
+      healthyMaxKg: 72.3,
+    });
+  });
+
+  it('身長160cm・体重50kgを計算する', () => {
+    const result = calcBmi(160, 50);
+    expect(result?.bmi).toBe(19.5);
+    expect(result?.category).toBe('普通体重');
+    expect(result?.standardWeightKg).toBe(56.3);
+    expect(result?.differenceKg).toBe(-6.3);
+  });
+
+  it('未入力・0・負数・非有限は null', () => {
+    expect(calcBmi(null, 65)).toBeNull();
+    expect(calcBmi(170, null)).toBeNull();
+    expect(calcBmi(0, 65)).toBeNull();
+    expect(calcBmi(170, 0)).toBeNull();
+    expect(calcBmi(-170, 65)).toBeNull();
+    expect(calcBmi(170, -65)).toBeNull();
+    expect(calcBmi(Number.NaN, 65)).toBeNull();
+    expect(calcBmi(170, Number.POSITIVE_INFINITY)).toBeNull();
+  });
+});
+
+describe('classifyBmi（日本肥満学会基準）', () => {
+  it('18.5未満は低体重、18.5ちょうどは普通体重', () => {
+    expect(classifyBmi(18.49)).toBe('低体重（やせ）');
+    expect(classifyBmi(18.5)).toBe('普通体重');
+  });
+
+  it('25未満は普通体重、25ちょうどは肥満（1度）', () => {
+    expect(classifyBmi(24.99)).toBe('普通体重');
+    expect(classifyBmi(25)).toBe('肥満（1度）');
+  });
+
+  it('30・35・40の境界で肥満の度合いが上がる', () => {
+    expect(classifyBmi(29.99)).toBe('肥満（1度）');
+    expect(classifyBmi(30)).toBe('肥満（2度）');
+    expect(classifyBmi(34.99)).toBe('肥満（2度）');
+    expect(classifyBmi(35)).toBe('肥満（3度）');
+    expect(classifyBmi(39.99)).toBe('肥満（3度）');
+    expect(classifyBmi(40)).toBe('肥満（4度）');
+    expect(classifyBmi(55)).toBe('肥満（4度）');
+  });
+});
+
+describe('formatBmi / formatKg / formatDifferenceKg', () => {
+  it('表示形式に整える', () => {
+    expect(formatBmi(22.5)).toBe('22.5');
+    expect(formatBmi(22)).toBe('22.0');
+    expect(formatBmi(null)).toBe('—');
+    expect(formatKg(63.6)).toBe('63.6kg');
+    expect(formatKg(null)).toBe('—');
+    expect(formatDifferenceKg(1.4)).toBe('+1.4kg');
+    expect(formatDifferenceKg(-6.3)).toBe('-6.3kg');
+    expect(formatDifferenceKg(0)).toBe('0.0kg');
+    expect(formatDifferenceKg(null)).toBe('—');
+  });
+});
