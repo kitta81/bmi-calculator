@@ -77,6 +77,7 @@ export default function App() {
                 />
               </Group>
               <ResultCard
+                copyable
                 label="BMI計算の結果"
                 rows={[
                   { label: 'BMI', value: formatBmi(result?.bmi ?? null), emphasized: true },

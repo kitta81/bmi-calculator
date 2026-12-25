@@ -74,3 +74,8 @@ export function formatDifferenceKg(value: number | null): string {
   const sign = value > 0 ? '+' : '';
   return `${sign}${value.toFixed(1)}kg`;
 }
+
+/** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
+export function formatResultText(rows: { label: string; value: string }[]): string {
+  return rows.map((row) => `${row.label}: ${row.value}`).join('\n');
+}
