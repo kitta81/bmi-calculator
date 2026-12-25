@@ -114,7 +114,11 @@ export default function App() {
           </Card>
 
           <Group grow>
-            <Button variant="default" onClick={() => setInputs({ heightCm: null, weightKg: null })}>
+            <Button
+              variant="default"
+              color="red"
+              onClick={() => setInputs({ heightCm: null, weightKg: null })}
+            >
               入力をクリア
             </Button>
             <Button variant="default" onClick={() => setInputs({ ...DEFAULT_INPUTS })}>
