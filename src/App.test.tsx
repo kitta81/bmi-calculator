@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { INPUTS_KEY } from './domain/storage';
 
@@ -64,5 +64,45 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
     expect(screen.getByLabelText('身長')).toHaveValue('170');
     expect(screen.getByLabelText('体重')).toHaveValue('65');
+  });
+
+  it('結果をコピーすると全行がクリップボードへ入り成功表示になる', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: BMI計算' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('BMI: 22.5'));
+    expect(writeText.mock.calls[0][0]).toContain('判定: 普通体重');
+    expect(writeText.mock.calls[0][0]).toContain('標準体重（BMI 22）: 63.6kg');
+    expect(await screen.findByText('コピーしました')).toBeInTheDocument();
+    const weight = screen.getByLabelText('体重');
+    await user.clear(weight);
+    await user.type(weight, '80');
+    expect(screen.getByRole('button', { name: 'コピーボタン: BMI計算' })).toHaveTextContent(
+      '結果をコピー',
+    );
+  });
+
+  it('クリップボードが使えない場合は失敗表示になる', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: BMI計算' }));
+    expect(await screen.findByText('コピーできませんでした')).toBeInTheDocument();
+  });
+
+  it('clipboard自体がない環境では失敗表示になる', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: BMI計算' }));
+    expect(await screen.findByText('コピーできませんでした')).toBeInTheDocument();
+  });
+
+  it('判定基準カードにはコピーボタンがない', () => {
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: /コピーボタン/ })).toHaveLength(1);
   });
 });

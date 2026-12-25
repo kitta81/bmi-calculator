@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { calcBmi, classifyBmi, formatBmi, formatDifferenceKg, formatKg } from './logic';
+import {
+  calcBmi,
+  classifyBmi,
+  formatBmi,
+  formatDifferenceKg,
+  formatKg,
+  formatResultText,
+} from './logic';
 
 describe('calcBmi', () => {
   it('身長170cm・体重65kgのBMI・判定・標準体重を計算する', () => {
@@ -66,5 +73,17 @@ describe('formatBmi / formatKg / formatDifferenceKg', () => {
     expect(formatDifferenceKg(-6.3)).toBe('-6.3kg');
     expect(formatDifferenceKg(0)).toBe('0.0kg');
     expect(formatDifferenceKg(null)).toBe('—');
+  });
+});
+
+describe('formatResultText', () => {
+  it('結果行を「ラベル: 値」の複数行テキストにする', () => {
+    expect(
+      formatResultText([
+        { label: 'BMI', value: '22.5' },
+        { label: '判定', value: '普通体重' },
+      ]),
+    ).toBe('BMI: 22.5\n判定: 普通体重');
+    expect(formatResultText([])).toBe('');
   });
 });
