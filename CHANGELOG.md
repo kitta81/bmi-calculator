@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.2.0...bmi-calculator-v0.3.0) (2026-12-25)
+
+
+### 新機能
+
+* 入力クリアボタンを追加する ([#10](https://github.com/kitta81/bmi-calculator/issues/10)) ([a6b8e8e](https://github.com/kitta81/bmi-calculator/commit/a6b8e8ecac8c38d16427422cd0a249e1a89a7af7))
+* 計算結果のコピーボタンを追加する ([#8](https://github.com/kitta81/bmi-calculator/issues/8)) ([2eba831](https://github.com/kitta81/bmi-calculator/commit/2eba8316a114576aadb1184386b675476692b38f))
+
 ## [0.2.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.1.0...bmi-calculator-v0.2.0) (2026-12-23)
 
 
