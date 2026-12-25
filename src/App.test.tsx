@@ -76,6 +76,7 @@ describe('App', () => {
     expect(writeText.mock.calls[0][0]).toContain('判定: 普通体重');
     expect(writeText.mock.calls[0][0]).toContain('標準体重（BMI 22）: 63.6kg');
     expect(await screen.findByText('コピーしました')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'コピーしました' })).toBeInTheDocument();
     const weight = screen.getByLabelText('体重');
     await user.clear(weight);
     await user.type(weight, '80');

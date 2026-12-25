@@ -60,7 +60,13 @@ export function ResultCard({ label, rows, copyable = false }: ResultCardProps) {
             <Button
               variant="default"
               size="sm"
-              aria-label={`コピーボタン: ${label.replace('の結果', '')}`}
+              aria-label={
+                copyState === 'done'
+                  ? 'コピーしました'
+                  : copyState === 'failed'
+                    ? 'コピーできませんでした'
+                    : `コピーボタン: ${label.replace('の結果', '')}`
+              }
               onClick={() => void copyResult()}
             >
               {copyState === 'done'
