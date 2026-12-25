@@ -106,4 +106,26 @@ describe('App', () => {
     render(<App />);
     expect(screen.getAllByRole('button', { name: /コピーボタン/ })).toHaveLength(1);
   });
+
+  it('入力をクリアボタンで身長・体重が空になり結果が — になって保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '入力をクリア' }));
+    expect(screen.getByLabelText('身長')).toHaveValue('');
+    expect(screen.getByLabelText('体重')).toHaveValue('');
+    expect(screen.getByLabelText('BMI計算の結果')).toHaveTextContent('—');
+    const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
+      inputs: { heightCm: number | null; weightKg: number | null };
+    };
+    expect(saved.inputs).toEqual({ heightCm: null, weightKg: null });
+  });
+
+  it('クリア後に初期値に戻すボタンで初期値に戻る', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '入力をクリア' }));
+    await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
+    expect(screen.getByLabelText('身長')).toHaveValue('170');
+    expect(screen.getByLabelText('体重')).toHaveValue('65');
+  });
 });

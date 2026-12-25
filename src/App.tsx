@@ -113,9 +113,18 @@ export default function App() {
             </Stack>
           </Card>
 
-          <Button variant="default" onClick={() => setInputs({ ...DEFAULT_INPUTS })}>
-            初期値に戻す
-          </Button>
+          <Group grow>
+            <Button
+              variant="default"
+              color="red"
+              onClick={() => setInputs({ heightCm: null, weightKg: null })}
+            >
+              入力をクリア
+            </Button>
+            <Button variant="default" onClick={() => setInputs({ ...DEFAULT_INPUTS })}>
+              初期値に戻す
+            </Button>
+          </Group>
         </Stack>
       </Container>
     </MantineProvider>
