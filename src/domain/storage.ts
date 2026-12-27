@@ -51,6 +51,7 @@ function isHistoryEntry(value: unknown): value is HistoryEntry {
   const r = value as Record<string, unknown>;
   return (
     typeof r.savedAt === 'string' &&
+    !Number.isNaN(Date.parse(r.savedAt)) &&
     typeof r.heightCm === 'number' &&
     Number.isFinite(r.heightCm) &&
     typeof r.weightKg === 'number' &&
@@ -65,9 +66,11 @@ export function loadHistory(): HistoryEntry[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as { version?: unknown; history?: unknown };
-    if (parsed.version !== HISTORY_SCHEMA_VERSION || !Array.isArray(parsed.history)) return [];
-    return parsed.history.filter(isHistoryEntry);
+    const parsed = JSON.parse(raw) as unknown;
+    if (typeof parsed !== 'object' || parsed === null) return [];
+    const record = parsed as { version?: unknown; history?: unknown };
+    if (record.version !== HISTORY_SCHEMA_VERSION || !Array.isArray(record.history)) return [];
+    return record.history.filter(isHistoryEntry);
   } catch {
     return [];
   }

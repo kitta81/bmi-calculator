@@ -95,6 +95,24 @@ describe('history storage', () => {
       }),
     );
     expect(loadHistory()).toHaveLength(1);
+    localStorage.setItem(HISTORY_KEY, 'null');
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        history: [
+          {
+            savedAt: 'invalid-date',
+            heightCm: 170,
+            weightKg: 65,
+            bmi: 22.5,
+            category: '普通体重',
+          },
+        ],
+      }),
+    );
+    expect(loadHistory()).toEqual([]);
     localStorage.setItem(HISTORY_KEY, JSON.stringify({ version: 99, history: [] }));
     expect(loadHistory()).toEqual([]);
   });
