@@ -8,3 +8,12 @@ export const DEFAULT_INPUTS: CalcInputs = {
   heightCm: 170,
   weightKg: 65,
 };
+
+/** 計算履歴の1件。category は判定ラベル。 */
+export interface HistoryEntry {
+  savedAt: string;
+  heightCm: number;
+  weightKg: number;
+  bmi: number;
+  category: string;
+}

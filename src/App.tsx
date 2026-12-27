@@ -11,9 +11,9 @@ import {
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { ResultCard } from './components/ResultCard';
-import { calcBmi, formatBmi, formatDifferenceKg, formatKg } from './domain/logic';
-import { loadInputs, saveInputs } from './domain/storage';
-import { DEFAULT_INPUTS, type CalcInputs } from './domain/types';
+import { addToHistory, calcBmi, formatBmi, formatDifferenceKg, formatKg } from './domain/logic';
+import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
+import { DEFAULT_INPUTS, type CalcInputs, type HistoryEntry } from './domain/types';
 
 function toNumber(value: number | string): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -30,10 +30,15 @@ const CATEGORY_ROWS = [
 
 export default function App() {
   const [inputs, setInputs] = useState<CalcInputs>(() => loadInputs());
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
 
   useEffect(() => {
     saveInputs(inputs);
   }, [inputs]);
+
+  useEffect(() => {
+    saveHistory(history);
+  }, [history]);
 
   function update(key: keyof CalcInputs) {
     return (value: number | string) => setInputs((prev) => ({ ...prev, [key]: toNumber(value) }));
@@ -98,6 +103,52 @@ export default function App() {
                   },
                 ]}
               />
+            </Stack>
+          </Card>
+
+          <Card withBorder padding="lg" aria-label="計算履歴">
+            <Stack gap="md">
+              <Title order={2} size="h4">
+                計算履歴
+              </Title>
+              <Group>
+                <Button
+                  variant="default"
+                  disabled={result === null}
+                  onClick={() => {
+                    const { heightCm, weightKg } = inputs;
+                    if (!result || heightCm === null || weightKg === null) return;
+                    setHistory((prev) =>
+                      addToHistory(prev, {
+                        savedAt: new Date().toISOString(),
+                        heightCm,
+                        weightKg,
+                        bmi: result.bmi,
+                        category: result.category,
+                      }),
+                    );
+                  }}
+                >
+                  履歴に保存
+                </Button>
+                <Button variant="default" color="red" onClick={() => setHistory([])}>
+                  履歴を全削除
+                </Button>
+              </Group>
+              {history.length === 0 ? (
+                <Text c="dimmed" size="sm">
+                  履歴はまだありません
+                </Text>
+              ) : (
+                <Stack gap="xs">
+                  {history.map((entry, index) => (
+                    <Text key={`${entry.savedAt}-${index}`} size="sm">
+                      {new Date(entry.savedAt).toLocaleString('ja-JP')} / 身長{entry.heightCm}cm
+                      ・体重{entry.weightKg}kg / BMI {formatBmi(entry.bmi)}（{entry.category}）
+                    </Text>
+                  ))}
+                </Stack>
+              )}
             </Stack>
           </Card>
 

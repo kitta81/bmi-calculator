@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addToHistory,
   calcBmi,
   classifyBmi,
   formatBmi,
@@ -85,5 +86,25 @@ describe('formatResultText', () => {
       ]),
     ).toBe('BMI: 22.5\n判定: 普通体重');
     expect(formatResultText([])).toBe('');
+  });
+});
+
+describe('addToHistory', () => {
+  const entry = (n: number) => ({
+    savedAt: `2026-12-${String(n).padStart(2, '0')}T00:00:00.000Z`,
+    heightCm: 170,
+    weightKg: 60 + n,
+    bmi: 22.5,
+    category: '普通体重' as const,
+  });
+  it('新しい履歴を先頭に追加する', () => {
+    expect(addToHistory([entry(1)], entry(2))).toEqual([entry(2), entry(1)]);
+  });
+  it('最大20件を超えたら古いものから落とす', () => {
+    const history = Array.from({ length: 20 }, (_, i) => entry(20 - i));
+    const next = addToHistory(history, entry(21));
+    expect(next).toHaveLength(20);
+    expect(next[0]).toEqual(entry(21));
+    expect(next[19]).toEqual(entry(2));
   });
 });

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { INPUTS_KEY } from './domain/storage';
+import { HISTORY_KEY, INPUTS_KEY } from './domain/storage';
 
 describe('App', () => {
   beforeEach(() => {
@@ -127,5 +127,32 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
     expect(screen.getByLabelText('身長')).toHaveValue('170');
     expect(screen.getByLabelText('体重')).toHaveValue('65');
+  });
+
+  it('履歴に保存ボタンで履歴が表示され保存され、全削除できる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByLabelText('計算履歴')).toHaveTextContent('履歴はまだありません');
+    await user.click(screen.getByRole('button', { name: '履歴に保存' }));
+    const historyCard = screen.getByLabelText('計算履歴');
+    expect(historyCard).toHaveTextContent('BMI 22.5');
+    expect(historyCard).toHaveTextContent('普通体重');
+    expect(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '{}').history).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: '履歴を全削除' }));
+    expect(screen.getByLabelText('計算履歴')).toHaveTextContent('履歴はまだありません');
+    expect(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '{}').history).toEqual([]);
+  });
+
+  it('保存済み履歴を復元して表示する', () => {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ version: 1, history: [{ savedAt: '2026-12-27T01:02:00.000Z', heightCm: 160, weightKg: 45, bmi: 17.6, category: '低体重（やせ）' }] }));
+    render(<App />);
+    expect(screen.getByLabelText('計算履歴')).toHaveTextContent('BMI 17.6');
+  });
+
+  it('結果が — のときは履歴に保存できない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '入力をクリア' }));
+    expect(screen.getByRole('button', { name: '履歴に保存' })).toBeDisabled();
   });
 });

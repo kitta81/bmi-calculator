@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { INPUTS_KEY, SCHEMA_VERSION, loadInputs, saveInputs } from './storage';
+import {
+  HISTORY_KEY,
+  INPUTS_KEY,
+  SCHEMA_VERSION,
+  loadHistory,
+  loadInputs,
+  saveHistory,
+  saveInputs,
+} from './storage';
 import { DEFAULT_INPUTS } from './types';
 
 describe('storage', () => {
@@ -45,5 +53,67 @@ describe('storage', () => {
   it('inputs がオブジェクトでない保存データは初期値として扱う', () => {
     localStorage.setItem(INPUTS_KEY, JSON.stringify({ version: SCHEMA_VERSION, inputs: 'x' }));
     expect(loadInputs()).toEqual(DEFAULT_INPUTS);
+  });
+});
+
+describe('history storage', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+  it('履歴を保存して読み戻せる', () => {
+    const history = [
+      {
+        savedAt: '2026-12-28T00:00:00.000Z',
+        heightCm: 170,
+        weightKg: 65,
+        bmi: 22.5,
+        category: '普通体重' as const,
+      },
+    ];
+    saveHistory(history);
+    expect(loadHistory()).toEqual(history);
+    expect(HISTORY_KEY).toBe('bmi-calculator-history');
+  });
+  it('壊れた履歴・形式違いは空として読む', () => {
+    localStorage.setItem(HISTORY_KEY, '{broken');
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        history: [
+          { savedAt: 1 },
+          null,
+          {
+            savedAt: '2026-12-28T00:00:00.000Z',
+            heightCm: 170,
+            weightKg: 65,
+            bmi: 22.5,
+            category: '普通体重',
+          },
+        ],
+      }),
+    );
+    expect(loadHistory()).toHaveLength(1);
+    localStorage.setItem(HISTORY_KEY, 'null');
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        history: [
+          {
+            savedAt: 'invalid-date',
+            heightCm: 170,
+            weightKg: 65,
+            bmi: 22.5,
+            category: '普通体重',
+          },
+        ],
+      }),
+    );
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ version: 99, history: [] }));
+    expect(loadHistory()).toEqual([]);
   });
 });
