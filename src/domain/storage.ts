@@ -1,4 +1,4 @@
-import { DEFAULT_INPUTS, type CalcInputs } from './types';
+import { DEFAULT_INPUTS, type CalcInputs, type HistoryEntry } from './types';
 
 /**
  * 計算入力を localStorage に保存する（spec.md「保存仕様」参照）。
@@ -38,6 +38,44 @@ export function saveInputs(inputs: CalcInputs): void {
       INPUTS_KEY,
       JSON.stringify({ version: SCHEMA_VERSION, inputs: normalizeInputs(inputs) }),
     );
+  } catch {
+    // 保存できなくても計算自体は続けられるよう、例外は握りつぶす
+  }
+}
+
+export const HISTORY_KEY = 'bmi-calculator-history';
+const HISTORY_SCHEMA_VERSION = 1;
+
+function isHistoryEntry(value: unknown): value is HistoryEntry {
+  if (typeof value !== 'object' || value === null) return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.savedAt === 'string' &&
+    typeof r.heightCm === 'number' &&
+    Number.isFinite(r.heightCm) &&
+    typeof r.weightKg === 'number' &&
+    Number.isFinite(r.weightKg) &&
+    typeof r.bmi === 'number' &&
+    Number.isFinite(r.bmi) &&
+    typeof r.category === 'string'
+  );
+}
+
+export function loadHistory(): HistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { version?: unknown; history?: unknown };
+    if (parsed.version !== HISTORY_SCHEMA_VERSION || !Array.isArray(parsed.history)) return [];
+    return parsed.history.filter(isHistoryEntry);
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(history: HistoryEntry[]): void {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ version: HISTORY_SCHEMA_VERSION, history }));
   } catch {
     // 保存できなくても計算自体は続けられるよう、例外は握りつぶす
   }

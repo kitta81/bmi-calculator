@@ -1,3 +1,5 @@
+import type { HistoryEntry } from './types';
+
 /**
  * BMI の純粋な計算（spec.md「計算の仕様」参照）。
  * 判定は日本肥満学会の基準（18.5 / 25 / 30 / 35 / 40）による。
@@ -78,4 +80,11 @@ export function formatDifferenceKg(value: number | null): string {
 /** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
 export function formatResultText(rows: { label: string; value: string }[]): string {
   return rows.map((row) => `${row.label}: ${row.value}`).join('\n');
+}
+
+export const HISTORY_LIMIT = 20;
+
+/** 履歴の先頭に1件追加し、最大件数を超えた分は古いものから落とす。 */
+export function addToHistory(history: HistoryEntry[], entry: HistoryEntry): HistoryEntry[] {
+  return [entry, ...history].slice(0, HISTORY_LIMIT);
 }
