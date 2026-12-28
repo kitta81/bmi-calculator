@@ -141,7 +141,9 @@ describe('普通体重の範囲までの体重差', () => {
     const result = calcBmi(170, 50);
     expect(result?.healthyRangeStatus).toBe('below');
     expect(result?.healthyRangeGapKg).toBe(3.5);
-    expect(formatHealthyRangeGap(result?.healthyRangeStatus ?? null, result?.healthyRangeGapKg ?? null)).toBe('下限まであと3.5kg');
+    expect(
+      formatHealthyRangeGap(result?.healthyRangeStatus ?? null, result?.healthyRangeGapKg ?? null),
+    ).toBe('下限まであと3.5kg');
   });
 
   it('上限以上は上限体重までの差を返す', () => {
