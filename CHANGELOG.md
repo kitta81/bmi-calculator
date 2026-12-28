@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.4.0...bmi-calculator-v0.5.0) (2026-12-28)
+
+
+### 新機能
+
+* 標準体重との差の割合を表示する ([#20](https://github.com/kitta81/bmi-calculator/issues/20)) ([5270094](https://github.com/kitta81/bmi-calculator/commit/527009446e47de4a9a1a19882bddffaa913b72bb))
+* 目標BMIまでの体重差を表示する ([#18](https://github.com/kitta81/bmi-calculator/issues/18)) ([6c970ae](https://github.com/kitta81/bmi-calculator/commit/6c970aed90da0c794b3cdbf8f3a47e725b4bb4f5))
+
 ## [0.4.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.3.0...bmi-calculator-v0.4.0) (2026-12-27)
 
 
