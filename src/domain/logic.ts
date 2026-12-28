@@ -26,6 +26,8 @@ export interface BmiResult {
   standardWeightKg: number;
   /** 体重と標準体重の差（kg、小数第1位。プラスは標準より重い） */
   differenceKg: number;
+  /** 標準体重との差の割合（%、小数第1位。差÷標準体重（表示値）×100） */
+  differencePercent: number;
   /** 普通体重（BMI 18.5以上25未満）となる体重範囲の下限（kg、小数第1位） */
   healthyMinKg: number;
   /** 普通体重となる体重範囲の上限（BMI 25 となる体重、kg、小数第1位。この値未満が普通体重） */
@@ -67,11 +69,13 @@ export function calcBmi(heightCm: number | null, weightKg: number | null): BmiRe
   const heightM = heightCm / 100;
   const rawBmi = weightKg / (heightM * heightM);
   const standardWeightKg = round1(22 * heightM * heightM);
+  const differenceKg = round1(weightKg - standardWeightKg);
   return {
     bmi: round1(rawBmi),
     category: classifyBmi(rawBmi),
     standardWeightKg,
-    differenceKg: round1(weightKg - standardWeightKg),
+    differenceKg,
+    differencePercent: round1((differenceKg / standardWeightKg) * 100),
     healthyMinKg: round1(18.5 * heightM * heightM),
     healthyMaxKg: round1(25 * heightM * heightM),
   };
@@ -94,6 +98,13 @@ export function formatDifferenceKg(value: number | null): string {
   if (value === null) return '—';
   const sign = value > 0 ? '+' : '';
   return `${sign}${value.toFixed(1)}kg`;
+}
+
+/** 標準体重との差の割合を符号付きで表示する。null は「—」。 */
+export function formatDifferencePercent(value: number | null): string {
+  if (value === null) return '—';
+  const sign = value > 0 ? '+' : '';
+  return `${sign}${value.toFixed(1)}%`;
 }
 
 /** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
