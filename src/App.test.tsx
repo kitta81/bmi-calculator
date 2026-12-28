@@ -165,7 +165,7 @@ describe('App', () => {
     expect(result).toHaveTextContent('57.8kg');
     expect(result).toHaveTextContent('+7.2kg');
     const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
-      inputs: { targetBmi: number };
+      inputs: { heightCm: number | null; weightKg: number | null; targetBmi: number | null };
     };
     expect(saved.inputs.targetBmi).toBe(20);
     await user.click(screen.getByRole('button', { name: '入力をクリア' }));
