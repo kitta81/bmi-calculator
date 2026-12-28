@@ -5,7 +5,7 @@ import { DEFAULT_INPUTS, type CalcInputs, type HistoryEntry } from './types';
  * 計算結果は保存しない。
  */
 export const INPUTS_KEY = 'bmi-calculator-inputs';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const KEYS = Object.keys(DEFAULT_INPUTS) as (keyof CalcInputs)[];
 
@@ -25,7 +25,8 @@ export function loadInputs(): CalcInputs {
     const raw = localStorage.getItem(INPUTS_KEY);
     if (!raw) return { ...DEFAULT_INPUTS };
     const parsed = JSON.parse(raw) as { version?: unknown; inputs?: unknown };
-    if (parsed.version !== SCHEMA_VERSION) return { ...DEFAULT_INPUTS };
+    // version 1（目標BMIなし）は目標BMI未入力として移行する
+    if (parsed.version !== SCHEMA_VERSION && parsed.version !== 1) return { ...DEFAULT_INPUTS };
     return normalizeInputs(parsed.inputs);
   } catch {
     return { ...DEFAULT_INPUTS };

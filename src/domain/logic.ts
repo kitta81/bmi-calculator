@@ -42,6 +42,25 @@ export function classifyBmi(bmi: number): BmiCategory {
   return '肥満（4度）';
 }
 
+export interface TargetWeightResult {
+  /** 目標BMIとなる体重（kg、小数第1位） */
+  targetWeightKg: number;
+  /** 体重と目標体重（表示値）の差（kg、小数第1位。プラスは目標より重い） */
+  differenceKg: number;
+}
+
+/** 目標BMIになる目標体重と、現在体重との差を計算する。入力が不正なら null。 */
+export function calcTargetWeight(
+  heightCm: number | null,
+  weightKg: number | null,
+  targetBmi: number | null,
+): TargetWeightResult | null {
+  if (!isPositive(heightCm) || !isPositive(weightKg) || !isPositive(targetBmi)) return null;
+  const heightM = heightCm / 100;
+  const targetWeightKg = round1(targetBmi * heightM * heightM);
+  return { targetWeightKg, differenceKg: round1(weightKg - targetWeightKg) };
+}
+
 /** 身長（cm）と体重（kg）から BMI・判定・標準体重などを計算する。 */
 export function calcBmi(heightCm: number | null, weightKg: number | null): BmiResult | null {
   if (!isPositive(heightCm) || !isPositive(weightKg)) return null;

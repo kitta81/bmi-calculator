@@ -31,7 +31,7 @@
 
 - BMI計算ツール。身長と体重からBMI・日本肥満学会基準の判定・標準体重を入力のたびに即計算する。公開先は GitHub Pages（https://kitta81.github.io/bmi-calculator/）
 - UIライブラリは Mantine。独自CSSは持たない方針
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは入力値と、ユーザーが「履歴に保存」を押した計算履歴で、ブラウザの localStorage に保存し、スキーマバージョンで管理する（入力は現行 `SCHEMA_VERSION = 1`、履歴は別キーで version 1）
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは入力値と、ユーザーが「履歴に保存」を押した計算履歴で、ブラウザの localStorage に保存し、スキーマバージョンで管理する（入力は現行 `SCHEMA_VERSION = 2`、履歴は別キーで version 1）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please（既定の `GITHUB_TOKEN` 方式、PEM・シークレットなし）、デプロイは GitHub Actions から gh-pages ブランチへ自動
 
