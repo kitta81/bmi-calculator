@@ -20,6 +20,8 @@ describe('App', () => {
     expect(result).toHaveTextContent('標準体重との差の割合');
     expect(result).toHaveTextContent('+2.2%');
     expect(result).toHaveTextContent('53.5kg以上 72.3kg未満');
+    expect(result).toHaveTextContent('普通体重の範囲までの体重差');
+    expect(result).toHaveTextContent('範囲内（0.0kg）');
     expect(screen.getByLabelText('判定基準')).toHaveTextContent('肥満（4度）');
   });
 
@@ -32,6 +34,7 @@ describe('App', () => {
     const result = screen.getByLabelText('BMI計算の結果');
     expect(result).toHaveTextContent('27.7');
     expect(result).toHaveTextContent('肥満（1度）');
+    expect(result).toHaveTextContent('上限まであと7.8kg（上限未満まで）');
     const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
       inputs: { weightKg: number };
     };

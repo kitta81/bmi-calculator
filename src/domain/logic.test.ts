@@ -7,6 +7,7 @@ import {
   formatBmi,
   formatDifferenceKg,
   formatDifferencePercent,
+  formatHealthyRangeGap,
   formatKg,
   formatResultText,
 } from './logic';
@@ -21,6 +22,8 @@ describe('calcBmi', () => {
       differencePercent: 2.2,
       healthyMinKg: 53.5,
       healthyMaxKg: 72.3,
+      healthyRangeStatus: 'within',
+      healthyRangeGapKg: 0,
     });
   });
 
@@ -129,5 +132,35 @@ describe('addToHistory', () => {
     expect(next).toHaveLength(20);
     expect(next[0]).toEqual(entry(21));
     expect(next[19]).toEqual(entry(2));
+  });
+});
+
+describe('普通体重の範囲までの体重差', () => {
+  it('下限未満は下限体重までの差を返す', () => {
+    // 170cm の下限は 18.5*1.7^2=53.465kg、体重50kgとの差は3.465→3.5kg
+    const result = calcBmi(170, 50);
+    expect(result?.healthyRangeStatus).toBe('below');
+    expect(result?.healthyRangeGapKg).toBe(3.5);
+    expect(
+      formatHealthyRangeGap(result?.healthyRangeStatus ?? null, result?.healthyRangeGapKg ?? null),
+    ).toBe('下限まであと3.5kg');
+  });
+
+  it('上限以上は上限体重までの差を返す', () => {
+    // 170cm の上限は 25*1.7^2=72.25kg、体重80kgとの差は7.75→7.8kg
+    const result = calcBmi(170, 80);
+    expect(result?.healthyRangeStatus).toBe('above');
+    expect(result?.healthyRangeGapKg).toBe(7.8);
+    expect(formatHealthyRangeGap('above', 7.8)).toBe('上限まであと7.8kg（上限未満まで）');
+  });
+
+  it('境界は下限ちょうどが範囲内、上限ちょうどは範囲外', () => {
+    // 200cm なら下限74kg・上限100kgと割り切れる
+    expect(calcBmi(200, 74)?.healthyRangeStatus).toBe('within');
+    expect(calcBmi(200, 74)?.healthyRangeGapKg).toBe(0);
+    expect(calcBmi(200, 100)?.healthyRangeStatus).toBe('above');
+    expect(calcBmi(200, 100)?.healthyRangeGapKg).toBe(0);
+    expect(formatHealthyRangeGap('within', 0)).toBe('範囲内（0.0kg）');
+    expect(formatHealthyRangeGap(null, null)).toBe('—');
   });
 });
