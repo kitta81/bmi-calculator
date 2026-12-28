@@ -24,13 +24,21 @@ describe('storage', () => {
   });
 
   it('保存した入力を読み戻せる', () => {
-    const inputs = { heightCm: 180, weightKg: null };
+    const inputs = { heightCm: 180, weightKg: null, targetBmi: 20 };
     saveInputs(inputs);
     expect(loadInputs()).toEqual(inputs);
     expect(JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}')).toEqual({
       version: SCHEMA_VERSION,
       inputs,
     });
+  });
+
+  it('version 1の保存データを目標BMI未入力として移行する', () => {
+    localStorage.setItem(
+      INPUTS_KEY,
+      JSON.stringify({ version: 1, inputs: { heightCm: 160, weightKg: 45 } }),
+    );
+    expect(loadInputs()).toEqual({ heightCm: 160, weightKg: 45, targetBmi: null });
   });
 
   it('壊れたJSON・未知のバージョンは初期値として扱う', () => {
