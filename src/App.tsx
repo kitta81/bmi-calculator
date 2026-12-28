@@ -17,6 +17,7 @@ import {
   calcTargetWeight,
   formatBmi,
   formatDifferenceKg,
+  formatDifferencePercent,
   formatKg,
 } from './domain/logic';
 import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
@@ -110,6 +111,10 @@ export default function App() {
                   {
                     label: '標準体重との差',
                     value: formatDifferenceKg(result?.differenceKg ?? null),
+                  },
+                  {
+                    label: '標準体重との差の割合',
+                    value: formatDifferencePercent(result?.differencePercent ?? null),
                   },
                   {
                     label: '目標体重',

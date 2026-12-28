@@ -6,6 +6,7 @@ import {
   classifyBmi,
   formatBmi,
   formatDifferenceKg,
+  formatDifferencePercent,
   formatKg,
   formatResultText,
 } from './logic';
@@ -17,6 +18,7 @@ describe('calcBmi', () => {
       category: '普通体重',
       standardWeightKg: 63.6,
       differenceKg: 1.4,
+      differencePercent: 2.2,
       healthyMinKg: 53.5,
       healthyMaxKg: 72.3,
     });
@@ -28,6 +30,7 @@ describe('calcBmi', () => {
     expect(result?.category).toBe('普通体重');
     expect(result?.standardWeightKg).toBe(56.3);
     expect(result?.differenceKg).toBe(-6.3);
+    expect(result?.differencePercent).toBe(-11.2);
   });
 
   it('未入力・0・負数・非有限は null', () => {
@@ -90,6 +93,10 @@ describe('formatBmi / formatKg / formatDifferenceKg', () => {
     expect(formatDifferenceKg(-6.3)).toBe('-6.3kg');
     expect(formatDifferenceKg(0)).toBe('0.0kg');
     expect(formatDifferenceKg(null)).toBe('—');
+    expect(formatDifferencePercent(2.2)).toBe('+2.2%');
+    expect(formatDifferencePercent(-11.2)).toBe('-11.2%');
+    expect(formatDifferencePercent(0)).toBe('0.0%');
+    expect(formatDifferencePercent(null)).toBe('—');
   });
 });
 
