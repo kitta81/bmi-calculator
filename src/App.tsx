@@ -11,7 +11,14 @@ import {
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { ResultCard } from './components/ResultCard';
-import { addToHistory, calcBmi, formatBmi, formatDifferenceKg, formatKg } from './domain/logic';
+import {
+  addToHistory,
+  calcBmi,
+  calcTargetWeight,
+  formatBmi,
+  formatDifferenceKg,
+  formatKg,
+} from './domain/logic';
 import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
 import { DEFAULT_INPUTS, type CalcInputs, type HistoryEntry } from './domain/types';
 
@@ -45,6 +52,7 @@ export default function App() {
   }
 
   const result = calcBmi(inputs.heightCm, inputs.weightKg);
+  const target = calcTargetWeight(inputs.heightCm, inputs.weightKg, inputs.targetBmi);
 
   return (
     <MantineProvider defaultColorScheme="auto">
@@ -81,6 +89,14 @@ export default function App() {
                   onChange={update('weightKg')}
                 />
               </Group>
+              <NumberInput
+                label="目標BMI（任意）"
+                aria-label="目標BMI"
+                min={0}
+                decimalScale={1}
+                value={inputs.targetBmi ?? ''}
+                onChange={update('targetBmi')}
+              />
               <ResultCard
                 copyable
                 label="BMI計算の結果"
@@ -94,6 +110,14 @@ export default function App() {
                   {
                     label: '標準体重との差',
                     value: formatDifferenceKg(result?.differenceKg ?? null),
+                  },
+                  {
+                    label: '目標体重',
+                    value: formatKg(target?.targetWeightKg ?? null),
+                  },
+                  {
+                    label: '目標BMIまでの体重差',
+                    value: formatDifferenceKg(target?.differenceKg ?? null),
                   },
                   {
                     label: '普通体重の範囲',
@@ -168,7 +192,7 @@ export default function App() {
             <Button
               variant="default"
               color="red"
-              onClick={() => setInputs({ heightCm: null, weightKg: null })}
+              onClick={() => setInputs({ heightCm: null, weightKg: null, targetBmi: null })}
             >
               入力をクリア
             </Button>

@@ -13,16 +13,16 @@
 
 - `src/main.tsx` / `src/App.tsx`: エントリポイントと画面全体
 - `src/domain/types.ts`: 型定義（計算入力 `CalcInputs`、履歴 `HistoryEntry` と初期値）
-- `src/domain/logic.ts`: 純粋関数（BMI計算 `calcBmi`、判定 `classifyBmi`、表示整形、コピー用テキスト整形 `formatResultText`、履歴追加 `addToHistory`）
+- `src/domain/logic.ts`: 純粋関数（BMI計算 `calcBmi`、目標体重計算 `calcTargetWeight`、判定 `classifyBmi`、表示整形、コピー用テキスト整形 `formatResultText`、履歴追加 `addToHistory`）
 - `src/domain/storage.ts`: localStorage への入力・履歴の保存・読み込み
 - `src/components/ResultCard.tsx`: 計算結果の表示部品（ラベルと値の行。`copyable` のとき全行コピーボタン付き）
 - テストは対象モジュールの隣に同居させる
 
 ## 3. 保存
 
-- キーは `bmi-calculator-inputs`、形式は `{ version: 1, inputs }`（`SCHEMA_VERSION = 1`）
+- キーは `bmi-calculator-inputs`、形式は `{ version: 2, inputs }`（`SCHEMA_VERSION = 2`）。version 1 は目標BMI未入力として移行する
 - 読み込み時は壊れたデータ・未知バージョンを初期値として扱う（spec.md「保存仕様」）
-- 履歴キーは `bmi-calculator-history`、形式は `{ version: 1, history }`。入力保存とは別キーにし、既存の入力形式を変えない
+- 履歴キーは `bmi-calculator-history`、形式は `{ version: 1, history }`。入力保存とは別キーにし、入力保存とは独立させる
 - 保存に失敗しても計算自体は続けられるよう、例外は握りつぶす
 
 ## 4. テンプレートとしての利用

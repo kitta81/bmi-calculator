@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
   calcBmi,
+  calcTargetWeight,
   classifyBmi,
   formatBmi,
   formatDifferenceKg,
@@ -38,6 +39,21 @@ describe('calcBmi', () => {
     expect(calcBmi(170, -65)).toBeNull();
     expect(calcBmi(Number.NaN, 65)).toBeNull();
     expect(calcBmi(170, Number.POSITIVE_INFINITY)).toBeNull();
+  });
+});
+
+describe('calcTargetWeight', () => {
+  it('目標BMIになる目標体重と現在体重との差を計算する', () => {
+    expect(calcTargetWeight(170, 65, 20)).toEqual({ targetWeightKg: 57.8, differenceKg: 7.2 });
+    expect(calcTargetWeight(160, 50, 22)).toEqual({ targetWeightKg: 56.3, differenceKg: -6.3 });
+  });
+  it('目標BMIが未入力・0・負数・非有限、または身長・体重が不正なら null', () => {
+    expect(calcTargetWeight(170, 65, null)).toBeNull();
+    expect(calcTargetWeight(170, 65, 0)).toBeNull();
+    expect(calcTargetWeight(170, 65, -20)).toBeNull();
+    expect(calcTargetWeight(170, 65, Number.NaN)).toBeNull();
+    expect(calcTargetWeight(null, 65, 20)).toBeNull();
+    expect(calcTargetWeight(170, null, 20)).toBeNull();
   });
 });
 

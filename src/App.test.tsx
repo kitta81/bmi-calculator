@@ -117,7 +117,7 @@ describe('App', () => {
     const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
       inputs: { heightCm: number | null; weightKg: number | null };
     };
-    expect(saved.inputs).toEqual({ heightCm: null, weightKg: null });
+    expect(saved.inputs).toEqual({ heightCm: null, weightKg: null, targetBmi: null });
   });
 
   it('クリア後に初期値に戻すボタンで初期値に戻る', async () => {
@@ -154,5 +154,21 @@ describe('App', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: '入力をクリア' }));
     expect(screen.getByRole('button', { name: '履歴に保存' })).toBeDisabled();
+  });
+
+  it('目標BMIを入力すると目標体重と差が表示され保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const result = screen.getByLabelText('BMI計算の結果');
+    expect(result).toHaveTextContent('目標BMIまでの体重差');
+    await user.type(screen.getByLabelText('目標BMI'), '20');
+    expect(result).toHaveTextContent('57.8kg');
+    expect(result).toHaveTextContent('+7.2kg');
+    const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
+      inputs: { heightCm: number | null; weightKg: number | null; targetBmi: number | null };
+    };
+    expect(saved.inputs.targetBmi).toBe(20);
+    await user.click(screen.getByRole('button', { name: '入力をクリア' }));
+    expect(screen.getByLabelText('目標BMI')).toHaveValue('');
   });
 });
