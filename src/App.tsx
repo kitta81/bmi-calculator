@@ -18,6 +18,7 @@ import {
   formatBmi,
   formatDifferenceKg,
   formatDifferencePercent,
+  formatHealthyRangeGap,
   formatKg,
 } from './domain/logic';
 import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
@@ -123,6 +124,13 @@ export default function App() {
                   {
                     label: '目標BMIまでの体重差',
                     value: formatDifferenceKg(target?.differenceKg ?? null),
+                  },
+                  {
+                    label: '普通体重の範囲までの体重差',
+                    value: formatHealthyRangeGap(
+                      result?.healthyRangeStatus ?? null,
+                      result?.healthyRangeGapKg ?? null,
+                    ),
                   },
                   {
                     label: '普通体重の範囲',

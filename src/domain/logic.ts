@@ -32,6 +32,14 @@ export interface BmiResult {
   healthyMinKg: number;
   /** 普通体重となる体重範囲の上限（BMI 25 となる体重、kg、小数第1位。この値未満が普通体重） */
   healthyMaxKg: number;
+  /** 普通体重の範囲に対する位置。判定と同じく丸め前の BMI で決める */
+  healthyRangeStatus: 'below' | 'within' | 'above';
+  /**
+   * 普通体重の範囲までの体重差（kg、小数第1位、0以上）。
+   * 範囲内は 0。下限未満は下限体重との差、上限以上は上限体重との差。
+   * 境界体重は丸め前の値（BMI 18.5 / 25 となる体重）を使う。
+   */
+  healthyRangeGapKg: number;
 }
 
 /** BMI 値を日本肥満学会の基準で判定する。境界値は上の区分に入る。 */
@@ -78,6 +86,13 @@ export function calcBmi(heightCm: number | null, weightKg: number | null): BmiRe
     differencePercent: round1((differenceKg / standardWeightKg) * 100),
     healthyMinKg: round1(18.5 * heightM * heightM),
     healthyMaxKg: round1(25 * heightM * heightM),
+    healthyRangeStatus: rawBmi < 18.5 ? 'below' : rawBmi < 25 ? 'within' : 'above',
+    healthyRangeGapKg:
+      rawBmi < 18.5
+        ? round1(18.5 * heightM * heightM - weightKg)
+        : rawBmi < 25
+          ? 0
+          : round1(weightKg - 25 * heightM * heightM),
   };
 }
 
@@ -105,6 +120,20 @@ export function formatDifferencePercent(value: number | null): string {
   if (value === null) return '—';
   const sign = value > 0 ? '+' : '';
   return `${sign}${value.toFixed(1)}%`;
+}
+
+/**
+ * 普通体重の範囲までの体重差を表示する。null は「—」。
+ * 上限ちょうどは普通体重ではないため、上限表示では未満まで減らす必要があることを添える。
+ */
+export function formatHealthyRangeGap(
+  status: BmiResult['healthyRangeStatus'] | null,
+  gapKg: number | null,
+): string {
+  if (status === null || gapKg === null) return '—';
+  if (status === 'within') return '範囲内（0.0kg）';
+  if (status === 'below') return `下限まであと${gapKg.toFixed(1)}kg`;
+  return `上限まであと${gapKg.toFixed(1)}kg（上限未満まで）`;
 }
 
 /** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
