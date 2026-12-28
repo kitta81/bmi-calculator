@@ -17,6 +17,8 @@ describe('App', () => {
     expect(result).toHaveTextContent('普通体重');
     expect(result).toHaveTextContent('63.6kg');
     expect(result).toHaveTextContent('+1.4kg');
+    expect(result).toHaveTextContent('標準体重との差の割合');
+    expect(result).toHaveTextContent('+2.2%');
     expect(result).toHaveTextContent('53.5kg以上 72.3kg未満');
     expect(screen.getByLabelText('判定基準')).toHaveTextContent('肥満（4度）');
   });
