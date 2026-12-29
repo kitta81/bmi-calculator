@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { ResultCard } from './components/ResultCard';
 import {
   addToHistory,
+  averageHistoryBmi,
   calcBmi,
   calcTargetWeight,
   formatBmi,
@@ -54,6 +55,7 @@ export default function App() {
   }
 
   const result = calcBmi(inputs.heightCm, inputs.weightKg);
+  const averageBmi = averageHistoryBmi(history);
   const target = calcTargetWeight(inputs.heightCm, inputs.weightKg, inputs.targetBmi);
 
   return (
@@ -172,6 +174,11 @@ export default function App() {
                   履歴を全削除
                 </Button>
               </Group>
+              {averageBmi !== null && (
+                <Text size="sm">
+                  平均BMI: {formatBmi(averageBmi)}（{history.length}件）
+                </Text>
+              )}
               {history.length === 0 ? (
                 <Text c="dimmed" size="sm">
                   履歴はまだありません

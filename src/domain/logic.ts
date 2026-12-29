@@ -147,3 +147,10 @@ export const HISTORY_LIMIT = 20;
 export function addToHistory(history: HistoryEntry[], entry: HistoryEntry): HistoryEntry[] {
   return [entry, ...history].slice(0, HISTORY_LIMIT);
 }
+
+/** 履歴のBMIの平均（小数第1位に四捨五入）。履歴が空なら null。 */
+export function averageHistoryBmi(history: HistoryEntry[]): number | null {
+  if (history.length === 0) return null;
+  const total = history.reduce((sum, entry) => sum + entry.bmi, 0);
+  return round1(total / history.length);
+}

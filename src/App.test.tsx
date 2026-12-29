@@ -160,8 +160,20 @@ describe('App', () => {
       JSON.stringify({
         version: 1,
         history: [
-          { savedAt: '2026-12-30T01:02:00.000Z', heightCm: 170, weightKg: 65, bmi: 22.5, category: '普通体重' },
-          { savedAt: '2026-12-29T01:02:00.000Z', heightCm: 170, weightKg: 58, bmi: 20, category: '普通体重' },
+          {
+            savedAt: '2026-12-30T01:02:00.000Z',
+            heightCm: 170,
+            weightKg: 65,
+            bmi: 22.5,
+            category: '普通体重',
+          },
+          {
+            savedAt: '2026-12-29T01:02:00.000Z',
+            heightCm: 170,
+            weightKg: 58,
+            bmi: 20,
+            category: '普通体重',
+          },
         ],
       }),
     );
