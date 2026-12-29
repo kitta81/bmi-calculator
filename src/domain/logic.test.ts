@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
+  averageHistoryBmi,
   calcBmi,
   calcTargetWeight,
   classifyBmi,
@@ -132,6 +133,24 @@ describe('addToHistory', () => {
     expect(next).toHaveLength(20);
     expect(next[0]).toEqual(entry(21));
     expect(next[19]).toEqual(entry(2));
+  });
+});
+
+describe('averageHistoryBmi', () => {
+  const entry = (bmi: number) => ({
+    savedAt: '2026-12-30T00:00:00.000Z',
+    heightCm: 170,
+    weightKg: 65,
+    bmi,
+    category: '普通体重',
+  });
+  it('履歴のBMIの平均を小数第1位に四捨五入して返す', () => {
+    expect(averageHistoryBmi([entry(22.5)])).toBe(22.5);
+    expect(averageHistoryBmi([entry(20), entry(22)])).toBe(21);
+    expect(averageHistoryBmi([entry(22.5), entry(20)])).toBe(21.3);
+  });
+  it('履歴が空なら null', () => {
+    expect(averageHistoryBmi([])).toBeNull();
   });
 });
 

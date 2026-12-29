@@ -154,6 +154,21 @@ describe('App', () => {
     expect(screen.getByLabelText('計算履歴')).toHaveTextContent('BMI 17.6');
   });
 
+  it('履歴があるとき平均BMIと件数を表示し、空のときは表示しない', () => {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        history: [
+          { savedAt: '2026-12-30T01:02:00.000Z', heightCm: 170, weightKg: 65, bmi: 22.5, category: '普通体重' },
+          { savedAt: '2026-12-29T01:02:00.000Z', heightCm: 170, weightKg: 58, bmi: 20, category: '普通体重' },
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByLabelText('計算履歴')).toHaveTextContent('平均BMI: 21.3（2件）');
+  });
+
   it('結果が — のときは履歴に保存できない', async () => {
     const user = userEvent.setup();
     render(<App />);
