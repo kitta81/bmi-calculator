@@ -154,7 +154,7 @@ describe('App', () => {
     expect(screen.getByLabelText('計算履歴')).toHaveTextContent('BMI 17.6');
   });
 
-  it('履歴があるとき平均BMIと件数を表示し、空のときは表示しない', () => {
+  it('履歴があるとき平均BMIと件数を表示する', () => {
     localStorage.setItem(
       HISTORY_KEY,
       JSON.stringify({
@@ -179,6 +179,11 @@ describe('App', () => {
     );
     render(<App />);
     expect(screen.getByLabelText('計算履歴')).toHaveTextContent('平均BMI: 21.3（2件）');
+  });
+
+  it('履歴が空のときは平均BMIを表示しない', () => {
+    render(<App />);
+    expect(screen.getByLabelText('計算履歴')).not.toHaveTextContent('平均BMI');
   });
 
   it('結果が — のときは履歴に保存できない', async () => {
