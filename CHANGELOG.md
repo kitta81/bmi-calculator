@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.6.0...bmi-calculator-v0.7.0) (2026-12-29)
+
+
+### 新機能
+
+* 計算履歴の平均BMIを表示する ([#25](https://github.com/kitta81/bmi-calculator/issues/25)) ([df923a1](https://github.com/kitta81/bmi-calculator/commit/df923a11902a056f1a3739bc187dacc8b7b521f7))
+
 ## [0.6.0](https://github.com/kitta81/bmi-calculator/compare/bmi-calculator-v0.5.0...bmi-calculator-v0.6.0) (2026-12-28)
 
 
